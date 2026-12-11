@@ -275,6 +275,13 @@ body {
   color: #6d6174;
 }
 
+.prompt-length-error {
+  padding: 7px 14px;
+  background: var(--danger-wash);
+  color: var(--danger);
+  font-size: 0.83rem;
+}
+
 .prompt-toolbar {
   display: flex;
   flex-wrap: wrap;

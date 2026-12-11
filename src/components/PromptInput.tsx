@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { isPromptLengthValid, MAX_PROMPT_LENGTH } from '../utils/promptLength';
 
 interface PromptInputProps {
   onGenerate: (prompt: string) => void;
@@ -17,11 +18,14 @@ const EXAMPLES = [
 export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
   const [prompt, setPrompt] = useState('');
   const promptField = useRef<HTMLTextAreaElement>(null);
+  const trimmedPrompt = prompt.trim();
+  const isLengthValid = isPromptLengthValid(prompt);
+  const canSubmit = Boolean(trimmedPrompt) && !isLoading && isLengthValid;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (prompt.trim() && !isLoading) {
-      onGenerate(prompt.trim());
+    if (canSubmit) {
+      onGenerate(trimmedPrompt);
     }
   };
 
@@ -44,18 +48,25 @@ export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
           placeholder="예: 고객 목록 테이블 위에 들어갈 검색 필터 바를 만들어줘. 상태, 담당자, 날짜 범위 필터가 필요해."
           className="prompt-textarea"
           rows={3}
+          aria-invalid={!isLengthValid}
+          aria-describedby={!isLengthValid ? 'prompt-length-error' : undefined}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.nativeEvent.isComposing) {
               handleSubmit(e);
             }
           }}
         />
+        {!isLengthValid && (
+          <p className="prompt-length-error" id="prompt-length-error" role="alert">
+            프롬프트를 {MAX_PROMPT_LENGTH}자 이하로 줄여주세요.
+          </p>
+        )}
         <div className="prompt-toolbar">
           <span className="prompt-shortcut"><kbd>Ctrl</kbd> 또는 <kbd>⌘</kbd> + <kbd>Enter</kbd></span>
           <button
             type="submit"
             className="btn-generate"
-            disabled={!prompt.trim() || isLoading}
+            disabled={!canSubmit}
             aria-keyshortcuts="Control+Enter Meta+Enter"
           >
             {isLoading ? '생성 중...' : '컴포넌트 생성'}
