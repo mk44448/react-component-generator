@@ -3,6 +3,7 @@ import { PromptInput } from './components/PromptInput';
 import { ComponentCard } from './components/ComponentCard';
 import { Miniroom } from './components/Miniroom';
 import { useComponentGenerator } from './hooks/useComponentGenerator';
+import { useLocalStorage } from './hooks/useLocalStorage';
 import type { Provider } from './types';
 import './App.css';
 
@@ -11,10 +12,21 @@ const PROVIDER_CONFIG = {
   google: { label: 'Google', placeholder: 'AIza...' },
 } as const;
 
+const decodeApiKey = (value: unknown) => typeof value === 'string' ? value : '';
+
 function App() {
-  const [apiKey, setApiKey] = useState('');
   const [showKey, setShowKey] = useState(false);
-  const [provider, setProvider] = useState<Provider>('google');
+  const [provider, setProvider] = useLocalStorage<Provider>(
+    'provider', 'google', (value) => value === 'anthropic' ? 'anthropic' : 'google',
+  );
+  const [anthropicKey, setAnthropicKey] = useLocalStorage('api-key:anthropic', '', decodeApiKey);
+  const [googleKey, setGoogleKey] = useLocalStorage('api-key:google', '', decodeApiKey);
+  const [promptHistory, setPromptHistory] = useLocalStorage<string[]>(
+    'prompt-history', [],
+    (value) => Array.isArray(value) ? value.filter((prompt) => typeof prompt === 'string') : [],
+  );
+  const apiKey = provider === 'anthropic' ? anthropicKey : googleKey;
+  const setApiKey = provider === 'anthropic' ? setAnthropicKey : setGoogleKey;
   const [envKeys, setEnvKeys] = useState<Record<Provider, boolean>>({
     anthropic: false,
     google: false,
@@ -36,12 +48,13 @@ function App() {
       alert(`${PROVIDER_CONFIG[provider].label} API 키를 입력하거나 .env에 설정해주세요.`);
       return;
     }
+    setPromptHistory((previous) => [prompt, ...previous.filter((entry) => entry !== prompt)]);
     generate(prompt, apiKey || undefined, provider);
   };
 
   const handleProviderChange = (newProvider: Provider) => {
     setProvider(newProvider);
-    setApiKey('');
+    setShowKey(false);
   };
 
   return (
@@ -75,7 +88,7 @@ function App() {
             <p>만들고 싶은 UI를 적으면 React 코드와 미리보기가 완성돼요.</p>
           </header>
 
-          <PromptInput onGenerate={handleGenerate} isLoading={isLoading} />
+          <PromptInput onGenerate={handleGenerate} isLoading={isLoading} history={promptHistory} />
 
           {error && <p className="error-banner" role="alert">{error}</p>}
 

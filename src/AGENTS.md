@@ -21,5 +21,5 @@
 ## Local Golden Rules
 
 - **이중 방어**. 생성 버튼을 비활성화하는 조건과 제출 함수의 공백·로딩 검사를 함께 유지한다. 클릭과 Ctrl/⌘+Enter는 같은 제출 함수를 사용하고, 한글 등 IME 조합 중에는 단축키 제출을 건너뛴다. 근거 `src/components/PromptInput.tsx:21-26`, `src/components/PromptInput.tsx:47-59`.
-- **런타임 계약**. `LiveProvider`의 `noInline` 설정과 생성 코드의 명시적 `render(...)` 호출을 함께 유지한다. 미리보기 새로고침은 `previewKey`로 다시 마운트하고, 재생성은 원래 프롬프트를 전달한다. 근거 `src/components/LivePreview.tsx:13-19`, `src/components/ComponentCard.tsx:30-42`, `src/components/ComponentCard.tsx:70-75`, `server/generator.ts:12-23`.
-- **자격 증명 경계**. 직접 입력한 키는 앱 상태에서 관리하고 제공자를 바꿀 때 비운다. 키를 전송할 때는 선택한 제공자와 함께 생성 요청 본문에만 넣는다. 생성 코드에 제공하는 실행 스코프에는 자격 증명을 추가하지 않는다. 근거 `src/App.tsx:14-21`, `src/App.tsx:32-45`, `src/hooks/useComponentGenerator.ts:22-27`, `src/components/LivePreview.tsx:13-19`.
+- **런타임 계약**. 격리된 미리보기 프레임에서 `LiveProvider`의 `noInline` 설정과 생성 코드의 명시적 `render(...)` 호출을 함께 유지한다. 미리보기 새로고침은 `previewKey`로 다시 마운트하고, 재생성은 원래 프롬프트를 전달한다. 근거 `src/components/previewFrame.tsx:7-12`, `src/components/ComponentCard.tsx:30-42`, `src/components/ComponentCard.tsx:71-75`, `server/generator.ts:12-23`.
+- **자격 증명 경계**. 직접 입력한 키는 앱의 `localStorage`에 제공자별로 저장한다. 키를 전송할 때는 선택한 제공자와 함께 생성 요청 본문에만 넣는다. 생성 코드가 앱 저장소에 접근할 수 없도록 미리보기 프레임에는 `allow-scripts`만 허용한다. 근거 `src/App.tsx:19-29`, `src/App.tsx:46-58`, `src/hooks/useComponentGenerator.ts:40-44`, `src/components/LivePreview.tsx:47-54`.

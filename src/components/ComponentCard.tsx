@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { GeneratedComponent } from '../types';
-import { LivePreview } from './LivePreview';
 import { CodeView } from './CodeView';
+
+const LivePreview = lazy(() => import('./LivePreview').then((module) => ({ default: module.LivePreview })));
 
 interface ComponentCardProps {
   component: GeneratedComponent;
@@ -69,7 +70,9 @@ export function ComponentCard({ component, onRemove, onRegenerate, isLoading }: 
       </div>
       <div className="card-content">
         {activeTab === 'preview' ? (
-          <LivePreview key={previewKey} code={component.code} />
+          <Suspense>
+            <LivePreview key={previewKey} code={component.code} />
+          </Suspense>
         ) : (
           <CodeView code={component.code} />
         )}

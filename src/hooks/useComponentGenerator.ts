@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import type { GeneratedComponent, Provider } from '../types';
+import { useLocalStorage } from './useLocalStorage';
 
 interface UseComponentGeneratorReturn {
   components: GeneratedComponent[];
@@ -10,8 +11,24 @@ interface UseComponentGeneratorReturn {
   clearAll: () => void;
 }
 
+function decodeComponents(value: unknown): GeneratedComponent[] {
+  if (!Array.isArray(value)) return [];
+
+  return value.flatMap((item: unknown) => {
+    if (typeof item !== 'object' || item === null) return [];
+    const { id, prompt, code, createdAt } = item as Record<string, unknown>;
+    if (
+      typeof id !== 'string' || typeof prompt !== 'string' ||
+      typeof code !== 'string' || typeof createdAt !== 'string'
+    ) return [];
+
+    const date = new Date(createdAt);
+    return Number.isNaN(date.getTime()) ? [] : [{ id, prompt, code, createdAt: date }];
+  });
+}
+
 export function useComponentGenerator(): UseComponentGeneratorReturn {
-  const [components, setComponents] = useState<GeneratedComponent[]>([]);
+  const [components, setComponents] = useLocalStorage('components', [], decodeComponents);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,15 +63,15 @@ export function useComponentGenerator(): UseComponentGeneratorReturn {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [setComponents]);
 
   const removeComponent = useCallback((id: string) => {
     setComponents((prev) => prev.filter((c) => c.id !== id));
-  }, []);
+  }, [setComponents]);
 
   const clearAll = useCallback(() => {
     setComponents([]);
-  }, []);
+  }, [setComponents]);
 
   return { components, isLoading, error, generate, removeComponent, clearAll };
 }
