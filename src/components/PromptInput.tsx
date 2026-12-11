@@ -4,6 +4,7 @@ import { isPromptLengthValid, MAX_PROMPT_LENGTH } from '../utils/promptLength';
 interface PromptInputProps {
   onGenerate: (prompt: string) => void;
   isLoading: boolean;
+  history?: string[];
 }
 
 const EXAMPLES = [
@@ -15,7 +16,7 @@ const EXAMPLES = [
   ['고객 상세 패널', '테이블 행 상세보기 패널. 선택한 고객의 기본 정보와 최근 활동 표시'],
 ];
 
-export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
+export function PromptInput({ onGenerate, isLoading, history = [] }: PromptInputProps) {
   const [prompt, setPrompt] = useState('');
   const promptField = useRef<HTMLTextAreaElement>(null);
   const trimmedPrompt = prompt.trim();
@@ -29,8 +30,8 @@ export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
     }
   };
 
-  const handleExampleClick = (example: string) => {
-    setPrompt(example);
+  const loadPrompt = (value: string) => {
+    setPrompt(value);
     promptField.current?.focus();
   };
 
@@ -80,7 +81,7 @@ export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
             key={label}
             className="example-chip"
             title={example}
-            onClick={() => handleExampleClick(example)}
+            onClick={() => loadPrompt(example)}
             type="button"
           >
             <span className="example-icon" aria-hidden="true" />
@@ -88,6 +89,20 @@ export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
           </button>
         ))}
       </div>
+      {history.length > 0 && (
+        <details className="prompt-history">
+          <summary className="examples-label">프롬프트 히스토리</summary>
+          <ul>
+            {history.map((entry) => (
+              <li key={entry}>
+                <button className="example-chip" type="button" onClick={() => loadPrompt(entry)}>
+                  {entry}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }
